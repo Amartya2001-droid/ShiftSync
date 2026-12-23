@@ -120,3 +120,10 @@ Before any real organization pilot, implement:
 
 The local repository tests are useful domain tests, not proof of server access
 control; no production backend exists today.
+
+The Android CI builds debug APKs, runs JVM tests, and installs the candidate
+on an API 35 emulator for synthetic instrumentation; these jobs do not publish
+to Google Play or distribute an APK. The installed-package security test checks
+the actual target package's permission list, backup/cleartext settings and
+MainActivity warning. A successful emulator run is not physical-device or
+production-authentication verification.
