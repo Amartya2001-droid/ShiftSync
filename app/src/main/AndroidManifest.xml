@@ -1,9 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
-
+    <!-- Local synthetic-data demo: no network permission. -->
     <application
         android:name=".ShiftSyncApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:label="ShiftSync"
         android:theme="@style/Theme.ShiftSync">
         <activity
