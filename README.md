@@ -90,3 +90,40 @@ Not live yet — blocked by release preparation and distribution. There is no ve
 To exercise ownership: as Maya, post a roster shift to the open board. It remains in Maya’s roster; Marketplace identifies the owner and disables self-claim. Use **Demo employee** to select Sam, claim the posted shift, then switch back to Maya. The shift should be removed from Maya’s roster and added to Sam’s, with updated hours and coverage gaps. Open Requests as each participant to inspect the saved status and note. For a targeted offer, send to Sam, switch to Sam, and choose Accept or Decline in Requests; confirm both histories and rosters update. Force-stop and relaunch to check durability (the demo employee selection resets to Maya). Conflicting or stale claims show an error and keep the current owner. Employee switching and repeated claim taps are disabled during a write. Rotation uses the same application database and ViewModel. The CI emulator exercises request/dialog taps in an isolated Room-backed Compose test host. Physical devices, production MainActivity bootstrap, and lifecycle/process-death behavior remain unverified; Robolectric database tests are JVM tests, not device tests.
 
 For a reviewer-facing walkthrough, use [docs/demo-checklist.md](docs/demo-checklist.md).
+
+## Production security boundary
+
+The APK is a local synthetic-data demo, not an employee account system. Its
+manifest deliberately excludes Internet permission, disables app backup and
+cleartext traffic; the UI warns against entering real personnel information.
+Choosing a demo employee never establishes an authenticated identity.
+
+Do not simply connect the existing Retrofit interface to a production database.
+Before any real organization pilot, implement:
+
+1. Server authentication with short-lived sessions, revocation and rate limits.
+   Derive actor identity from the authenticated server principal, never from a
+   submitted employeeId or selected UI role.
+2. Tenant-scoped membership and role policy; every shift, employee and request
+   lookup must include organization scope and reject unrelated record identifiers.
+   Restrict manager-only operations server-side.
+3. Transactional server-side eligibility/ownership checks for claim, accept,
+   decline and withdrawal; compare expected state/version, enforce conflicts
+   with a database transaction, and reject repeat operations safely.
+4. HTTPS-only transport, minimal data collection and logs, protected local
+   storage, and secure key handling. Enable only required network permissions
+   in the production application.
+5. Integration tests proving cross-tenant reads/writes are denied; forged
+   employee/manager claims do not change permissions; stale/competing trades
+   cannot overwrite the winner; expired/revoked sessions fail; and real
+   employee data never appears in unauthenticated responses.
+
+The local repository tests are useful domain tests, not proof of server access
+control; no production backend exists today.
+
+The Android CI builds debug APKs, runs JVM tests, and installs the candidate
+on an API 35 emulator for synthetic instrumentation; these jobs do not publish
+to Google Play or distribute an APK. The installed-package security test checks
+the actual target package's permission list, backup/cleartext settings and
+MainActivity warning. A successful emulator run is not physical-device or
+production-authentication verification.

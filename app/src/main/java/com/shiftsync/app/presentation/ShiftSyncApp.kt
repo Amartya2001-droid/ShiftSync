@@ -69,7 +69,8 @@ fun ShiftSyncApp(viewModel: MainViewModel) {
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             var expanded by remember { mutableStateOf(false) }
-            Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text("Demo only — use sample data, not real employee information.")
                 TextButton(onClick = { expanded = true }, enabled = !state.isBusy) {
                     Text("Demo employee: ${state.team.find { it.id == state.currentEmployeeId }?.name.orEmpty()}")
                 }
